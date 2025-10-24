@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة البولينغ التعليمية - الحقيبة المدرسية</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(to bottom, #1e3a8a, #2563eb);
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+
+.game-container {
+  width: 1000px;
+  min-height: 750px;
+  background: #f8fafc;
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+.game-title {
+  text-align: center;
+  font-size: 3.5rem;
+  font-weight: bold;
+  background: linear-gradient(to right, #f59e0b, #facc15, #f97316);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 20px 0;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+}
+
+.question-screen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #6366f1, #2563eb);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  color: white;
+  z-index: 10;
+  transition: opacity 0.5s ease;
+}
+.question-screen.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.question-screen h2 {
+  font-size: 2.2rem;
+  margin-bottom: 25px;
+  text-align: center;
+  text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+}
+
+.answers-grid {
+  display: flex;
+  justify-content: center;
+  gap: 15px; 
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.answer-btn {
+  background: linear-gradient(to right, #facc15, #f59e0b);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem; 
+  min-width: 140px;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.3s;
+}
+.answer-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+}
+
+.lane {
+  position: relative;
+  height: 500px;
+  background: linear-gradient(to bottom, #d97706, #b45309);
+  margin: 20px;
+  border-radius: 25px;
+  overflow: hidden;
+  display: none;
+}
+.lane.show {
+  display: block;
+}
+
+.lane-line {
+  position: absolute;
+  width: 6px;
+  height: 100%;
+  background: rgba(255,255,255,0.3);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pin {
+  position: absolute;
+  width: 35px;
+  height: 60px;
+  background: white;
+  border-radius: 50% / 20%;
+  border: 2px solid #ccc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  color: #b91c1c;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  transition: all 1s ease;
+}
+.ball {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle at 30% 30%, #3b82f6, #1e40af);
+  border-radius: 50%;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 3s ease;
+  box-shadow: 0 7px 20px rgba(0,0,0,0.5);
+}
+.ball-hole {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: black;
+  border-radius: 50%;
+}
+
+.modal {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  display: none;
+}
+.modal-content {
+  background: white;
+  border-radius: 25px;
+  padding: 25px 35px;
+  text-align: center;
+  max-width: 500px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+}
+.modal-content h2 { margin: 12px 0; font-size: 1.5rem; }
+.btn-next {
+  background: #6366f1;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 18px;
+  cursor: pointer;
+  font-weight: bold;
+  border: none;
+  font-size: 1rem;
+}
+
+/* شعار المدرسة */
+.logo {
+  position:absolute;
+  top:15px;
+  right:15px;
+  width:200px;
+  height:auto;
+  z-index:20;
+}
+
+/* اسم المديرة - أصغر حجم ولون أسود */
+.principal-name {
+  position: absolute;
+  bottom:120px;
+  left:20px;
+  color: black;
+  font-size:1.2rem;
+  font-weight:bold;
+  z-index:20;
+}
+</style>
+</head>
+<body>
+
+<div class="game-container">
+
+  <!-- شعار المدرسة أعلى اليمين -->
+  <img src="pictures/logo.png" alt="Logo" class="logo">
+
+  <div class="game-title">🎒 لعبة البولينغ التعليمية - الحقيبة المدرسية</div>
+
+  <!-- شاشة الأسئلة -->
+  <div class="question-screen" id="question-screen">
+    <h2 id="question-text"></h2>
+    <div class="answers-grid" id="answers"></div>
+  </div>
+
+  <!-- مسار البولينغ -->
+  <div class="lane" id="lane">
+    <div class="lane-line"></div>
+
+    <!-- Pins -->
+    <div class="pin" id="pin0" style="left:50%; top:15%;">1</div>
+    <div class="pin" id="pin1" style="left:45%; top:20%;">2</div>
+    <div class="pin" id="pin2" style="left:55%; top:20%;">3</div>
+    <div class="pin" id="pin3" style="left:40%; top:25%;">4</div>
+    <div class="pin" id="pin4" style="left:50%; top:25%;">5</div>
+    <div class="pin" id="pin5" style="left:60%; top:25%;">6</div>
+    <div class="pin" id="pin6" style="left:35%; top:30%;">7</div>
+    <div class="pin" id="pin7" style="left:45%; top:30%;">8</div>
+    <div class="pin" id="pin8" style="left:55%; top:30%;">9</div>
+    <div class="pin" id="pin9" style="left:65%; top:30%;">10</div>
+
+    <!-- الكرة -->
+    <div class="ball" id="ball">
+      <div class="ball-hole" style="top:15%; left:15%;"></div>
+      <div class="ball-hole" style="top:15%; right:15%;"></div>
+      <div class="ball-hole" style="bottom:20%; left:50%; transform: translateX(-50%);"></div>
+    </div>
+
+    <!-- نافذة النتيجة -->
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <h2 id="modal-msg"></h2>
+        <button class="btn-next" onclick="nextQuestion()">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- اسم مديرة المدرسة -->
+  <div class="principal-name">
+    مديرة المدرسة : ليلى الكيومي
+  </div>
+
+</div>
+
+<script>
+// أسئلة الحقيبة المدرسية
+const questions = [
+  {question:"ما الغرض الأساسي من الحقيبة المدرسية؟", answers:["حمل الكتب والأدوات","اللعب بها","استخدامها كوسادة"], correct:0},
+  {question:"أي حقيبة تناسب صحة الظهر أكثر؟", answers:["حقيبة بحزام واحد","حقيبة بحزامين عريضين","حقيبة يدوية"], correct:1},
+  {question:"ماذا يجب وضعه داخل الحقيبة؟", answers:["الألعاب فقط","الكتب والدفاتر والأقلام","الطعام فقط"], correct:1},
+  {question:"لماذا يجب تنظيف الحقيبة بانتظام؟", answers:["للحفاظ على نظافتها وصحة الطالب","لتغيير لونها","لجعلها أثقل"], correct:0},
+  {question:"ما الوزن المناسب للحقيبة للطالب؟", answers:["أثقل ما يمكن","10-15% من وزن الطالب","نصف وزن الطالب"], correct:1},
+  {question:"أين توضع الأشياء الثقيلة داخل الحقيبة؟", answers:["في الأعلى","قريبة من الظهر في الوسط","في الجيب الأمامي"], correct:1},
+  {question:"ما الطريقة الصحيحة لحمل الحقيبة؟", answers:["على كتف واحد","في اليد","على الكتفين معاً"], correct:2},
+  {question:"ماذا نفعل بالحقيبة عند العودة للمنزل؟", answers:["نرميها على الأرض","نرتبها ونجهزها لليوم التالي","نتركها في السيارة"], correct:1},
+  {question:"ما المادة المناسبة لصنع الحقيبة؟", answers:["مادة قوية ومقاومة للماء","مادة ضعيفة","مادة ثقيلة جداً"], correct:0},
+  {question:"كم مرة يجب تفقد محتويات الحقيبة؟", answers:["مرة في السنة","كل يوم أو أسبوع","لا نحتاج لتفقدها"], correct:1}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let totalPins = 0;
+
+// الأصوات
+const soundCorrect = new Audio('sounds/ent-mumtaz.mp3');
+const soundWrong = new Audio('sounds/aaed-al-mohawala.mp3');
+const soundPinsFall = new Audio('sounds/giant-fall-impact-352446.mp3');
+
+function showQuestion() {
+  const container = document.getElementById('answers');
+  const questionText = document.getElementById('question-text');
+  container.innerHTML = "";
+  const q = questions[currentQuestion];
+  questionText.textContent = q.question;
+  q.answers.forEach((ans, idx) => {
+    const btn = document.createElement('button');
+    btn.className = "answer-btn";
+    btn.textContent = ans;
+    btn.onclick = () => answer(idx);
+    container.appendChild(btn);
+  });
+}
+
+function answer(idx) {
+  document.getElementById('question-screen').classList.add('hide');
+  document.getElementById('lane').classList.add('show');
+
+  const correct = questions[currentQuestion].correct;
+  const modal = document.getElementById('modal');
+  const msg = document.getElementById('modal-msg');
+  const ball = document.getElementById('ball');
+
+  let start = 20; 
+  let end = correct===idx ? 75 : 35; 
+  let left = 50;
+  let frame = 0;
+  const frames = 180; // أبطأ حركة الكرة
+  const interval = setInterval(()=>{
+    frame++;
+    const progress = frame/frames;
+    ball.style.bottom = (start + (end-start)*progress)+'%';
+    ball.style.left = (left + Math.sin(progress*Math.PI)*10)+'%';
+    if(frame>=frames){
+      clearInterval(interval);
+      if(idx===correct){
+        soundCorrect.play();          
+        soundPinsFall.play();         
+        const fallen = Math.floor(Math.random()*4)+7;
+        for(let i=0;i<fallen;i++){
+          const pin = document.getElementById('pin'+i);
+          setTimeout(()=>{
+            pin.style.transform = 'translateY(60px) rotate('+Math.random()*90+'deg)';
+            pin.style.opacity = '0.4';
+          }, i*150);
+        }
+        score += fallen*10;
+        totalPins += fallen;
+        msg.textContent = `🎉 رائع! أسقطت ${fallen} قوارير!`;
+      } else {
+        soundWrong.play();            
+        msg.textContent = '❌ إجابة خاطئة! الكرة لم تصل للقوارير.';
+      }
+      modal.style.display = 'flex';
+    }
+  }, 16);
+}
+
+function nextQuestion() {
+  const modal = document.getElementById('modal');
+  modal.style.display = 'none';
+
+  const ball = document.getElementById('ball');
+  ball.style.bottom = '20px';
+  ball.style.left = '50%';
+  for(let i=0;i<10;i++){
+    const pin = document.getElementById('pin'+i);
+    pin.style.transform = 'translateY(0) rotate(0deg)';
+    pin.style.opacity = '1';
+  }
+
+  currentQuestion++;
+  if(currentQuestion >= questions.length){
+    alert(`انتهت اللعبة! النقاط: ${score}, القوارير: ${totalPins}`);
+    location.reload();
+    return;
+  }
+
+  document.getElementById('question-screen').classList.remove('hide');
+  document.getElementById('lane').classList.remove('show');
+  showQuestion();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
